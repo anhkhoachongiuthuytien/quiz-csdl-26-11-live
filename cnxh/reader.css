@@ -212,7 +212,7 @@ details summary::-webkit-details-marker { display: none; }
 }
 .article-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
 .article-meta span { color: var(--muted); font-size: 13px; font-weight: 750; }
-.article-header h1 { margin-block: 24px 22px; font: 710 clamp(26px, 3.1vw, 42px)/1.18 var(--display); letter-spacing: -.033em; overflow-wrap: anywhere; }
+.article-header h1 { margin-block: 24px 22px; font: 710 clamp(26px, 3.1vw, 42px)/1.18 var(--display); letter-spacing: -.033em; text-wrap: pretty; overflow-wrap: anywhere; }
 .mark-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 4px 11px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; font-weight: 800; transition: background 180ms, color 180ms; }
 .mark-button .icon { width: 15px; height: 15px; }
 .mark-button:hover, .mark-button[aria-pressed="true"] { color: var(--marked); background: var(--active); }
@@ -247,6 +247,7 @@ details summary::-webkit-details-marker { display: none; }
 }
 
 @media (max-width: 860px) {
+  .back-to-top { display: none; }
   .reader-layout { grid-template-columns: minmax(0, 1fr); gap: 15px; }
   .reader-sidebar { position: static; max-height: none; overflow: visible; }
   .contents { padding-inline: 12px; border: 1px solid var(--line); border-radius: 6px; }
