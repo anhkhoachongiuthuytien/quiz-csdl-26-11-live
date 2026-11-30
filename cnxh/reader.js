@@ -1,3 +1,4 @@
+import { answers, sharedSources } from "./answers.js?v=1";
 import { chapters } from "./chapters.js?v=3";
 
 const byId = id => document.getElementById(id);
@@ -64,7 +65,9 @@ function normalize(text) {
 }
 
 const searchable = chapters.map(chapter => {
-  const blocks = [chapter.title, chapter.question, ...chapter.blocks.map(block => block[1])];
+  const answer = answers[chapter.id];
+  const explanation = answer.sections.flatMap(([title, ...paragraphs]) => [title, ...paragraphs.map(paragraph => paragraph.replace(" | ", ". "))]);
+  const blocks = [chapter.title, chapter.question, answer.summary, ...explanation, ...chapter.blocks.map(block => block[1])];
   const normalized = blocks.map(normalize);
   return { chapter, blocks, normalized, combined: normalized.join(" ") };
 });
@@ -97,7 +100,7 @@ function renderContents() {
       '<span class="table-number">' + pad(chapter.id) + '<span class="sr-only">. </span></span>' +
       '<span class="table-copy"><strong>' + escapeHtml(chapter.title) + '</strong>' +
       resultDetails(result, phrase, words) + '</span>' +
-      '<span class="table-pages">Tr. ' + chapter.pages.join("–") + '</span>' +
+      '<span class="table-pages">Ch. ' + answers[chapter.id].chapter + '</span>' +
       '<span class="table-icon">' + icon(read ? "check" : "external") +
       (read ? '<span class="sr-only">Đã đọc</span>' : '') + '</span></a></li>';
   }).join("");
@@ -127,27 +130,56 @@ function renderReaderIndex() {
   }).join("") + '</ol>';
 }
 
-function renderArticle(chapter, animate) {
-  const headings = [];
-  const transcription = chapter.blocks.map(([kind, text, markup], index) => {
+function renderOriginal(chapter) {
+  const blocks = chapter.blocks.map(([kind, , markup], index) => {
     if (kind === "heading") {
-      const id = "muc-" + chapter.id + "-" + (index + 1);
-      headings.push('<li><a href="#' + id + '">' + escapeHtml(text) + '</a></li>');
-      return '<h2 class="source-heading" id="' + id + '" tabindex="-1">' + markup + '</h2>';
+      return '<h3 class="source-heading original-heading" id="muc-' + chapter.id + '-' + (index + 1) +
+        '" tabindex="-1">' + markup + '</h3>';
     }
     return '<p' + (kind === "item" ? ' class="source-item"' : '') + '>' + markup + '</p>';
   }).join("");
-  const sectionIndex = headings.length >= 2
-    ? '<details class="section-index"><summary>' + icon("index") + 'Các mục trong câu này' + icon("chevron") +
-      '</summary><ul>' + headings.join("") + '</ul></details>'
-    : "";
+  return '<details class="original"><summary>' + icon("book") +
+    'Bản chép ban đầu <span>Trang ' + chapter.pages.join("–") + '</span>' + icon("chevron") +
+    '</summary><div class="source-content">' + blocks + '</div></details>';
+}
+
+function renderReferences(answer) {
+  const references = [
+    [sharedSources.textbook[0] + ' · Chương ' + answer.chapter + ', ' + answer.reading, sharedSources.textbook[1]],
+    [answer.slides],
+    ...answer.sources.map(key => sharedSources[key])
+  ];
+  return '<section class="references" aria-labelledby="references-title">' +
+    '<h2 id="references-title">Tài liệu đối chiếu</h2><ol>' +
+    references.map(([name, href]) => '<li>' + (href ? '<a href="' + escapeHtml(href) +
+      '" target="_blank" rel="noopener noreferrer">' + escapeHtml(name) + ' ' + icon("external") + '</a>' : escapeHtml(name)) +
+      '</li>').join("") + '</ol></section>';
+}
+
+function renderArticle(chapter, animate) {
+  const answer = answers[chapter.id];
+  const headings = [];
+  const explanation = answer.sections.map(([title, ...paragraphs], index) => {
+    const id = "dap-an-" + chapter.id + "-" + (index + 1);
+    headings.push('<li><a href="#' + id + '">' + escapeHtml(title) + '</a></li>');
+    const content = paragraphs.map(paragraph => {
+      const nameEnd = paragraph.indexOf(" | ");
+      return nameEnd < 0 ? '<p>' + escapeHtml(paragraph) + '</p>' :
+        '<p><strong>' + escapeHtml(paragraph.slice(0, nameEnd)) + '</strong> ' + escapeHtml(paragraph.slice(nameEnd + 3)) + '</p>';
+    }).join("");
+    return '<section class="answer-section"><h2 class="source-heading" id="' + id +
+      '" tabindex="-1">' + escapeHtml(title) + '</h2>' + content + '</section>';
+  }).join("");
+  const sectionIndex = '<details class="section-index"><summary>' + icon("index") + 'Các mục trong câu này' +
+    icon("chevron") + '</summary><ol>' + headings.join("") + '</ol></details>';
   const previous = chapterMap.get(chapter.id - 1);
   const next = chapterMap.get(chapter.id + 1);
   article.innerHTML = '<div class="article-sheet' + (animate ? ' enter' : '') + '">' +
-    '<header class="article-header"><div class="article-meta"><span>Trang ' + chapter.pages.join("–") + '</span>' +
+    '<header class="article-header"><div class="article-meta"><span>Giáo trình · Chương ' + answer.chapter + '</span>' +
     '<button type="button" class="mark-button" data-action="mark"></button></div>' +
     '<h1 id="chapter-title" tabindex="-1">' + escapeHtml(chapter.question) + '</h1></header>' +
-    sectionIndex + '<div class="source-content">' + transcription + '</div>' +
+    sectionIndex + '<p class="answer-summary">' + escapeHtml(answer.summary) + '</p>' +
+    '<div class="source-content">' + explanation + '</div>' + renderReferences(answer) + renderOriginal(chapter) +
     '<footer class="article-end"><button type="button" class="mark-button" data-action="mark"></button>' +
     '<nav class="chapter-pagination" aria-label="Chuyển câu hỏi">' +
     (previous ? paginationLink(previous, "Câu trước", "left") : '<span></span>') +
@@ -182,7 +214,7 @@ function toggleRead() {
 }
 
 function currentChapter() {
-  return chapterMap.get(Number(location.hash.match(/^#(?:chu-de-|muc-)(\d+)(?:-\d+)?$/)?.[1]));
+  return chapterMap.get(Number(location.hash.match(/^#(?:chu-de-|muc-|dap-an-)(\d+)(?:-\d+)?$/)?.[1]));
 }
 
 function focusTarget(target) {
@@ -208,8 +240,10 @@ function route(initial = false) {
     byId("reader-position").textContent = "Câu " + chapter.id + " / " + chapters.length;
     document.title = chapter.title + " · Sổ tay CNXH";
     if (compact.matches && changed) contents.open = false;
-    const subsection = location.hash.startsWith("#muc-") ? byId(location.hash.slice(1)) : null;
+    const subsection = byId(location.hash.slice(1));
     if (subsection) {
+      const original = subsection.closest(".original");
+      if (original) original.open = true;
       if (!initial) focusTarget(subsection);
       subsection.scrollIntoView({ block: "start" });
     } else if (changed || !initial) {
@@ -281,7 +315,7 @@ byId("skip").addEventListener("click", event => {
 });
 byId("back-to-top").addEventListener("click", () => {
   focusTarget(byId("chapter-title"));
-  if (location.hash.startsWith("#muc-")) history.replaceState(null, "", chapterHref(state.current));
+  if (location.hash !== chapterHref(state.current)) history.replaceState(null, "", chapterHref(state.current));
   window.scrollTo({ top: 0, behavior: reduced.matches ? "instant" : "smooth" });
 });
 article.addEventListener("click", event => {

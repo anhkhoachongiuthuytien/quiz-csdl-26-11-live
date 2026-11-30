@@ -220,7 +220,7 @@ details summary::-webkit-details-marker { display: none; }
 .section-index summary { display: flex; min-height: 46px; align-items: center; gap: 9px; padding-inline: 11px; font-size: 13px; font-weight: 800; }
 .section-index summary .icon { width: 17px; height: 17px; }
 .section-index summary .icon:last-child { margin-left: auto; }
-.section-index ul { margin: 0; padding: 0 12px 10px 33px; font-size: 13px; }
+.section-index ol { margin: 0; padding: 0 12px 10px 33px; font-size: 13px; }
 .section-index li + li { margin-top: 3px; }
 .section-index a { display: inline-flex; min-height: 38px; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
 .source-content { color: var(--ink); font: 400 var(--reading-size)/1.85 var(--serif); overflow-wrap: anywhere; }
@@ -305,3 +305,28 @@ details summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.answer-summary {
+  margin-block: 0 28px;
+  padding: 15px 19px;
+  color: var(--ink);
+  background: var(--active);
+  border-radius: 6px;
+  font: 650 var(--reading-size)/1.65 var(--sans);
+}
+.answer-section + .answer-section { margin-top: 1.6em; }
+.answer-section .source-heading { margin-bottom: .65em; }
+.references, .original { margin-top: 28px; }
+.references { padding-block: 18px 0; border-top: 1px solid var(--line); }
+.references h2 { font: 750 17px/1.4 var(--sans); }
+.references ol { padding-left: 21px; color: var(--muted); font-size: 14px; }
+.references li { margin-top: 9px; overflow-wrap: anywhere; }
+.references a { text-decoration: underline; text-underline-offset: 3px; }
+.references a .icon { width: 13px; height: 13px; vertical-align: -.16em; }
+.original { border: 1px solid var(--line); border-radius: 6px; }
+.original summary { display: flex; min-height: 48px; align-items: center; gap: 8px; padding: 8px 11px; font-size: 13px; font-weight: 800; }
+.original summary span { margin-left: auto; color: var(--muted); font-weight: 650; }
+.original summary .icon { width: 16px; height: 16px; }
+.original[open] summary .icon:last-child { transform: rotate(180deg); }
+.original .source-content { padding: 14px 14px 20px; border-top: 1px solid var(--line); }
+.original-heading { font-size: 1.1em; }

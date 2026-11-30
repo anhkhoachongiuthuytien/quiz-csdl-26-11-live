@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1b1d19">
-  <meta name="description" content="Đọc và tìm kiếm bản chép đầy đủ 9 câu ôn tập Chủ nghĩa xã hội khoa học.">
+  <meta name="description" content="Ôn tập 9 câu Chủ nghĩa xã hội khoa học với lời giải chi tiết, ví dụ và nguồn đối chiếu.">
   <title>Sổ tay CNXH · Chủ nghĩa xã hội khoa học</title>
   <script>
     try {
       const theme = localStorage.getItem("cnxh-theme");
       if (theme === "dark") document.documentElement.dataset.theme = theme;
     } catch {}
-    if (/^#(?:chu-de-[1-9]|muc-[1-9]-\d+)$/.test(location.hash)) {
+    if (/^#(?:chu-de-[1-9]|(?:muc|dap-an)-[1-9]-\d+)$/.test(location.hash)) {
       document.documentElement.dataset.view = "reader";
     }
   </script>
-  <link rel="stylesheet" href="reader.css?v=5">
-  <script type="module" src="reader.js?v=4"></script>
+  <link rel="stylesheet" href="reader.css?v=6">
+  <script type="module" src="reader.js?v=5"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -67,7 +67,7 @@
             <dl class="cover-facts">
               <div><dt>Câu ôn tập</dt><dd>09</dd></div>
               <div><dt>Tín chỉ</dt><dd>02</dd></div>
-              <div><dt>Trang nội dung</dt><dd>23</dd></div>
+              <div><dt>Chương ôn tập</dt><dd>06</dd></div>
             </dl>
           </div>
           <div class="cover-media">
@@ -88,7 +88,7 @@
         </div>
         <div class="library-layout">
           <div class="question-index">
-            <div class="table-heading" aria-hidden="true"><span>Câu</span><span>Chủ đề</span><span>Tài liệu</span><span></span></div>
+            <div class="table-heading" aria-hidden="true"><span>Câu</span><span>Chủ đề</span><span>Giáo trình</span><span></span></div>
             <ol id="chapter-list" class="chapter-list"></ol>
             <p id="search-status" class="search-status" role="status"></p>
           </div>
@@ -133,7 +133,7 @@
   </main>
   <footer class="frame footer">
     <span>Sổ tay CNXH</span>
-    <span>Bản chép tài liệu ôn tập Chủ nghĩa xã hội khoa học</span>
+    <span>Tài liệu ôn tập Chủ nghĩa xã hội khoa học</span>
   </footer>
 </body>
 </html>
