@@ -3,55 +3,137 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f4ec">
-  <meta name="description" content="Bản chép đầy đủ 9 câu ôn tập Chủ nghĩa xã hội khoa học, có mục lục, tìm kiếm và đánh dấu tiến độ.">
+  <meta name="theme-color" content="#1b1d19">
+  <meta name="description" content="Đọc và tìm kiếm bản chép đầy đủ 9 câu ôn tập Chủ nghĩa xã hội khoa học.">
   <title>Sổ tay CNXH · Chủ nghĩa xã hội khoa học</title>
-  <link rel="stylesheet" href="reader.css?v=3">
-  <script type="module" src="reader.js?v=3"></script>
+  <script>
+    try {
+      const theme = localStorage.getItem("cnxh-theme");
+      if (theme === "dark") document.documentElement.dataset.theme = theme;
+    } catch {}
+    if (/^#(?:chu-de-[1-9]|muc-[1-9]-\d+)$/.test(location.hash)) {
+      document.documentElement.dataset.view = "reader";
+    }
+  </script>
+  <link rel="stylesheet" href="reader.css?v=4">
+  <script type="module" src="reader.js?v=4"></script>
 </head>
 <body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6v15M3 5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 3 5 5 0 0 1 5-3h3a1 1 0 0 1 1 1v14h-4a5 5 0 0 0-5 2 5 5 0 0 0-5-2H3z"/></symbol>
+    <symbol id="icon-index" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.3 4.3"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-left" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  </svg>
   <div id="scroll-line" aria-hidden="true"></div>
-  <a class="skip" href="#reading">Đến phần đọc</a>
+  <a class="skip" id="skip" href="#question-index">Đến nội dung chính</a>
   <header class="topbar">
     <div class="frame top-row">
-      <a class="brand" href="./"><span class="book-mark" aria-hidden="true"><i></i></span>Sổ tay CNXH</a>
-      <a class="quiz-link" href="../">Quiz CSDL <span aria-hidden="true">↗</span></a>
+      <a class="brand" href="./"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span>Sổ tay <strong>CNXH</strong></a>
+      <nav class="header-nav" aria-label="Điều hướng">
+        <a href="#question-index"><svg class="icon" aria-hidden="true"><use href="#icon-index"/></svg><span>Mục lục</span></a>
+        <a href="../" class="quiz-link">Quiz CSDL <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+        <button type="button" class="icon-button theme-button" id="theme-button" aria-label="Bật chế độ tối" title="Giao diện sáng hoặc tối">
+          <svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg>
+        </button>
+      </nav>
     </div>
   </header>
-  <main class="frame" id="reading">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <h1 id="page-title">Chủ nghĩa xã hội<br><em>khoa học</em></h1>
-        <p>Câu hỏi ôn tập · 2 tín chỉ · Sinh viên ĐHQGHN</p>
-      </div>
-      <img class="book-cover" src="assets/book.webp" alt="" width="768" height="512" fetchpriority="high">
-    </section>
-    <section class="reading-grid" aria-label="Bản chép câu hỏi ôn tập">
-      <aside class="sidebar">
-        <div class="progress-top">
-          <h2>Tiến độ</h2>
-          <span id="progress-text">0 / 9</span>
+
+  <main>
+    <div class="home-view" id="home-view">
+      <section class="cover">
+        <div class="frame cover-layout">
+          <div class="cover-copy">
+            <h1>Chủ nghĩa<br><em>xã hội khoa học</em></h1>
+            <p>Tài liệu ôn tập dành cho sinh viên ĐHQGHN</p>
+            <div class="cover-actions">
+              <a class="button button-lime" href="#chu-de-1" id="resume-link">
+                <svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>
+                <span id="resume-label">Bắt đầu đọc</span>
+                <svg class="icon button-arrow" aria-hidden="true"><use href="#icon-arrow"/></svg>
+              </a>
+              <a href="#question-index" class="cover-index">Xem mục lục <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
+            </div>
+            <dl class="cover-facts">
+              <div><dt>Câu ôn tập</dt><dd>09</dd></div>
+              <div><dt>Tín chỉ</dt><dd>02</dd></div>
+              <div><dt>Trang nội dung</dt><dd>23</dd></div>
+            </dl>
+          </div>
+          <div class="cover-media">
+            <img class="cover-image" src="assets/study-cover.webp" alt="" width="1060" height="707" fetchpriority="high">
+          </div>
         </div>
-        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Chủ đề đã đọc" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"></div>
-        <details id="contents" class="contents" open>
-          <summary>Mục lục</summary>
+      </section>
+
+      <section class="frame library" id="question-index" aria-labelledby="index-title" tabindex="-1">
+        <div class="library-heading">
+          <h2 id="index-title">Mục lục ôn tập<span>.</span></h2>
           <label class="search">
-            <span class="search-icon" aria-hidden="true"></span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
             <span class="sr-only">Tìm trong toàn bộ tài liệu</span>
             <input type="search" id="search" placeholder="Tìm trong tài liệu" autocomplete="off">
+            <kbd aria-hidden="true">/</kbd>
           </label>
-          <div id="chapter-list" class="chapter-list"></div>
-          <p id="search-status" class="search-status" role="status"></p>
-        </details>
-      </aside>
-      <article class="article" id="article"></article>
-    </section>
+        </div>
+        <div class="library-layout">
+          <div class="question-index">
+            <div class="table-heading" aria-hidden="true"><span>Câu</span><span>Chủ đề</span><span>Tài liệu</span><span></span></div>
+            <ol id="chapter-list" class="chapter-list"></ol>
+            <p id="search-status" class="search-status" role="status"></p>
+          </div>
+          <aside class="study-progress" aria-labelledby="progress-heading">
+            <div class="progress-title">
+              <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+              <h3 id="progress-heading">Tiến độ ôn tập</h3>
+            </div>
+            <p class="progress-count"><strong id="progress-count">0</strong><span> / 9</span></p>
+            <div class="progress-track" id="progress-track" role="progressbar" aria-label="Số câu đã đọc" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"></div>
+            <p class="progress-note">Đánh dấu sau khi đọc để lưu tiến độ trên trình duyệt này.</p>
+          </aside>
+        </div>
+      </section>
+    </div>
 
-    <noscript><p class="no-js">Bật JavaScript để mở mục lục và nội dung ôn tập.</p></noscript>
-    <footer class="footer">
-      <span>Bản chép từ tài liệu Câu hỏi ôn tập Chủ nghĩa xã hội khoa học</span>
-      <span>Tiến độ lưu trên trình duyệt này</span>
-    </footer>
+    <div class="reader-view" id="reader-view" hidden>
+      <div class="reader-toolbar">
+        <div class="frame toolbar-row">
+          <a class="toolbar-back" href="#question-index"><svg class="icon" aria-hidden="true"><use href="#icon-left"/></svg>Mục lục</a>
+          <span id="reader-position" class="reader-position"></span>
+          <div class="reader-tools" aria-label="Cỡ chữ">
+            <button class="icon-button" id="font-down" type="button" aria-label="Giảm cỡ chữ" title="Giảm cỡ chữ"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+            <output id="font-size" aria-live="polite"></output>
+            <button class="icon-button" id="font-up" type="button" aria-label="Tăng cỡ chữ" title="Tăng cỡ chữ"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="frame reader-layout">
+        <aside class="reader-sidebar">
+          <details id="contents" class="contents" open>
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-index"/></svg>Danh sách câu hỏi<svg class="icon disclosure" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+            <nav id="reader-index" aria-label="Danh sách câu hỏi"></nav>
+          </details>
+        </aside>
+        <article class="article" id="article"></article>
+      </div>
+      <button type="button" class="icon-button back-to-top" id="back-to-top" aria-label="Về đầu câu" title="Về đầu câu" hidden><svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg></button>
+    </div>
+
+    <noscript><p class="frame no-js">Bật JavaScript để mở mục lục và nội dung ôn tập.</p></noscript>
   </main>
+  <footer class="frame footer">
+    <span>Sổ tay CNXH</span>
+    <span>Bản chép tài liệu ôn tập Chủ nghĩa xã hội khoa học</span>
+  </footer>
 </body>
 </html>
