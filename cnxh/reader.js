@@ -1,25 +1,24 @@
-import { chapters } from "./chapters.js";
-import { createPdfReader } from "./pdf-reader.js";
+import { chapters } from "./chapters.js?v=3";
 
 const byId = id => document.getElementById(id);
 const article = byId("article");
 const chapterList = byId("chapter-list");
 const contents = byId("contents");
 const search = byId("search");
-const notesView = byId("notes-view");
-const pdfView = byId("pdf-view");
+const progressTrack = byId("progress-track");
 const storageKey = "cnxh-notes-v1";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const progressTrack = byId("progress-track");
 const progressMarks = chapters.map(() => {
   const mark = document.createElement("i");
   mark.setAttribute("aria-hidden", "true");
   return mark;
 });
 progressTrack.append(...progressMarks);
-const pdfReader = createPdfReader(byId);
 let state = readState();
-let view = "notes";
+
+function chapterFromHash() {
+  return Number(location.hash.match(/^#(?:chu-de-|muc-)(\d+)(?:-\d+)?$/)?.[1]);
+}
 
 function readState() {
   const saved = { current: 1, read: [] };
@@ -28,10 +27,9 @@ function readState() {
     if (chapters.some(chapter => chapter.id === value?.current)) saved.current = value.current;
     if (Array.isArray(value?.read)) saved.read = chapters.map(chapter => chapter.id).filter(id => value.read.includes(id));
   } catch {
-    // A blocked or invalid cache still allows reading.
+    // Stored progress is optional.
   }
-  const hash = location.hash.match(/^#chu-de-(\d+)$/);
-  const id = hash ? Number(hash[1]) : null;
+  const id = chapterFromHash();
   if (chapters.some(chapter => chapter.id === id)) saved.current = id;
   return saved;
 }
@@ -55,12 +53,16 @@ function normalize(text) {
 
 const searchText = new Map(chapters.map(chapter => [
   chapter.id,
-  normalize([chapter.title, chapter.tags, chapter.lead, chapter.sections, chapter.recall].flat(2).join(" "))
+  normalize([chapter.title, chapter.question, ...chapter.blocks.map(block => block[1])].join(" "))
 ]));
 
 function renderContents() {
-  const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
-  const visible = chapters.filter(chapter => words.every(word => searchText.get(chapter.id).includes(word)));
+  const phrase = normalize(search.value).trim().replace(/\s+/g, " ");
+  const words = phrase ? phrase.split(" ") : [];
+  const exact = chapters.filter(chapter => searchText.get(chapter.id).includes(phrase));
+  const visible = exact.length || words.length < 2
+    ? exact
+    : chapters.filter(chapter => words.every(word => searchText.get(chapter.id).includes(word)));
   chapterList.innerHTML = visible.map(chapter => {
     const active = chapter.id === state.current;
     const read = state.read.includes(chapter.id);
@@ -70,7 +72,7 @@ function renderContents() {
       '</span><i class="chapter-mark" aria-hidden="true"></i></button>';
   }).join("");
   byId("search-status").textContent = words.length
-    ? visible.length ? visible.length + " chủ đề phù hợp" : "Không tìm thấy chủ đề phù hợp."
+    ? visible.length ? visible.length + " câu có nội dung phù hợp" : "Không tìm thấy nội dung phù hợp."
     : "";
 }
 
@@ -83,20 +85,32 @@ function renderProgress() {
   });
 }
 
+function subheadingId(chapter, index) {
+  return "muc-" + chapter.id + "-" + (index + 1);
+}
+
 function renderArticle(animate) {
   const chapter = chapters[state.current - 1];
   const marked = state.read.includes(chapter.id);
   const pageRange = chapter.pages.join("–");
-  article.innerHTML =
-    '<div class="article-sheet' + (animate ? ' enter' : '') + '">' +
-    '<div class="article-meta"><span>Câu ' + chapter.id + ' / ' + chapters.length + '</span>' +
-    '<button type="button" class="source-link" data-source-page="' + chapter.pages[0] + '">Mở PDF · trang ' + pageRange + '</button></div>' +
-    '<h2 id="chapter-title" tabindex="-1">' + escapeHtml(chapter.title) + '</h2>' +
-    '<p class="lead">' + escapeHtml(chapter.lead) + '</p>' +
-    '<div class="body-passage">' + chapter.sections.map(([title, text]) =>
-      '<section><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(text) + '</p></section>').join("") +
-    '</div><section class="recall"><h3>Tự kiểm tra</h3><p>' + escapeHtml(chapter.recall[0]) + '</p>' +
-    '<details><summary>Xem gợi ý trả lời</summary><p>' + escapeHtml(chapter.recall[1]) + '</p></details></section>' +
+  const headings = [];
+  const transcription = chapter.blocks.map(([kind, text, markup], index) => {
+    if (kind === "heading") {
+      const id = subheadingId(chapter, index);
+      headings.push('<li><a href="#' + id + '">' + escapeHtml(text) + '</a></li>');
+      return '<h3 class="source-heading" id="' + id + '" tabindex="-1">' + markup + '</h3>';
+    }
+    const className = kind === "item" ? ' class="source-item"' : "";
+    return '<p' + className + '>' + markup + '</p>';
+  }).join("");
+  const sectionIndex = headings.length >= 2
+    ? '<details class="section-index"><summary>Mục trong câu này</summary><ul>' + headings.join("") + '</ul></details>'
+    : "";
+
+  article.innerHTML = '<div class="article-sheet' + (animate ? ' enter' : '') + '">' +
+    '<div class="article-meta"><span class="source-pages">Trang ' + pageRange + ' trong tài liệu</span></div>' +
+    '<h2 id="chapter-title" tabindex="-1">' + escapeHtml(chapter.question) + '</h2>' +
+    sectionIndex + '<div class="source-content">' + transcription + '</div>' +
     '<div class="article-actions"><button type="button" class="secondary" data-action="mark" aria-pressed="' + marked + '">' +
     (marked ? 'Đã đọc' : 'Đánh dấu đã đọc') + '</button><div class="move">' +
     '<button type="button" class="secondary" data-chapter="' + (chapter.id - 1) + '"' + (chapter.id === 1 ? ' disabled' : '') + '>Câu trước</button>' +
@@ -109,31 +123,16 @@ function moveTo(target) {
   target.scrollIntoView({ behavior: reduced.matches ? "instant" : "smooth", block: "start" });
 }
 
-function showView(next, sourcePage) {
-  view = next;
-  notesView.hidden = next !== "notes";
-  pdfView.hidden = next !== "pdf";
-  for (const tab of document.querySelectorAll("[data-view]")) {
-    if (tab.dataset.view === next) tab.setAttribute("aria-current", "page");
-    else tab.removeAttribute("aria-current");
-  }
-  if (next === "pdf") {
-    moveTo(byId("pdf-title"));
-    void pdfReader.show(sourcePage);
-  } else {
-    moveTo(byId("chapter-title"));
-  }
-}
-
-function openChapter(id) {
+function openChapter(id, replaceHash = true) {
   if (!chapters.some(chapter => chapter.id === id)) return;
   state.current = id;
-  history.replaceState(null, "", "#chu-de-" + id);
+  if (replaceHash) history.replaceState(null, "", "#chu-de-" + id);
   persist();
   renderArticle(true);
   renderContents();
   if (matchMedia("(max-width: 720px)").matches) contents.open = false;
-  moveTo(byId("chapter-title"));
+  const section = replaceHash ? null : byId(location.hash.slice(1));
+  moveTo(section ?? byId("chapter-title"));
 }
 
 function toggleRead(button) {
@@ -157,19 +156,16 @@ search.addEventListener("input", renderContents);
 document.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
-  if (button.dataset.view && (button.dataset.view !== view)) showView(button.dataset.view);
   if (button.dataset.chapter) openChapter(Number(button.dataset.chapter));
-  if (button.dataset.sourcePage) showView("pdf", Number(button.dataset.sourcePage));
   if (button.dataset.action === "mark") toggleRead(button);
 });
 document.addEventListener("scroll", updateScrollLine, { passive: true });
 window.addEventListener("resize", updateScrollLine);
 window.addEventListener("hashchange", () => {
-  const id = Number(location.hash.match(/^#chu-de-(\d+)$/)?.[1]);
-  if (id && id !== state.current) {
-    if (view !== "notes") showView("notes");
-    openChapter(id);
-  }
+  const id = chapterFromHash();
+  if (!id) return;
+  if (state.current !== id) openChapter(id, false);
+  else moveTo(byId(location.hash.slice(1)) ?? byId("chapter-title"));
 });
 
 if (matchMedia("(max-width: 720px)").matches) contents.open = false;
@@ -177,3 +173,7 @@ renderContents();
 renderProgress();
 renderArticle(false);
 updateScrollLine();
+if (location.hash.startsWith("#muc-")) {
+  const heading = byId(location.hash.slice(1));
+  if (heading) requestAnimationFrame(() => moveTo(heading));
+}

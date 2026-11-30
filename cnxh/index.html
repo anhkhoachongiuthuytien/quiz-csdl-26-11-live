@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f4ec">
-  <meta name="description" content="Sổ tay ôn Chủ nghĩa xã hội khoa học với 9 chủ đề, câu tự kiểm tra và trình đọc PDF trên thiết bị.">
+  <meta name="description" content="Bản chép đầy đủ 9 câu ôn tập Chủ nghĩa xã hội khoa học, có mục lục, tìm kiếm và đánh dấu tiến độ.">
   <title>Sổ tay CNXH · Chủ nghĩa xã hội khoa học</title>
-  <link rel="stylesheet" href="reader.css">
-  <script type="module" src="reader.js"></script>
+  <link rel="stylesheet" href="reader.css?v=3">
+  <script type="module" src="reader.js?v=3"></script>
 </head>
 <body>
   <div id="scroll-line" aria-hidden="true"></div>
@@ -22,16 +22,11 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
         <h1 id="page-title">Chủ nghĩa xã hội<br><em>khoa học</em></h1>
-        <p>9 chủ đề ôn tập, câu tự kiểm tra và bản PDF để đối chiếu.</p>
+        <p>Câu hỏi ôn tập · 2 tín chỉ · Sinh viên ĐHQGHN</p>
       </div>
       <img class="book-cover" src="assets/book.webp" alt="" width="768" height="512" fetchpriority="high">
     </section>
-    <nav class="view-bar" aria-label="Chế độ đọc">
-      <button class="tab" type="button" data-view="notes" aria-current="page">Bản đọc tóm tắt</button>
-      <button class="tab" type="button" data-view="pdf">PDF gốc</button>
-    </nav>
-
-    <section id="notes-view" class="reading-grid" aria-label="Ghi chú ôn tập">
+    <section class="reading-grid" aria-label="Bản chép câu hỏi ôn tập">
       <aside class="sidebar">
         <div class="progress-top">
           <h2>Tiến độ</h2>
@@ -42,51 +37,19 @@
           <summary>Mục lục</summary>
           <label class="search">
             <span class="search-icon" aria-hidden="true"></span>
-            <span class="sr-only">Tìm chủ đề hoặc từ khóa</span>
-            <input type="search" id="search" placeholder="Tìm chủ đề, từ khóa" autocomplete="off">
+            <span class="sr-only">Tìm trong toàn bộ tài liệu</span>
+            <input type="search" id="search" placeholder="Tìm trong tài liệu" autocomplete="off">
           </label>
           <div id="chapter-list" class="chapter-list"></div>
           <p id="search-status" class="search-status" role="status"></p>
         </details>
       </aside>
-      <article class="article" id="article" aria-live="off"></article>
+      <article class="article" id="article"></article>
     </section>
 
-    <section id="pdf-view" class="pdf-panel" aria-labelledby="pdf-title" hidden>
-      <div class="pdf-head">
-        <div>
-          <h2 id="pdf-title" tabindex="-1">Đọc PDF gốc</h2>
-          <p id="pdf-description">PDF được mở ngay trong trình duyệt. Vị trí đọc được lưu trên thiết bị này.</p>
-        </div>
-        <label id="file-label" class="primary file-label" for="pdf-file">Chọn PDF của bạn</label>
-        <input id="pdf-file" class="sr-only file-input" type="file" accept="application/pdf,.pdf">
-      </div>
-      <p id="pdf-status" class="pdf-status" role="status"></p>
-      <div id="drop-area" class="drop-area">
-        <span class="drop-symbol" aria-hidden="true"></span>
-        <h3>Mở tài liệu ôn tập</h3>
-        <p>Chọn hoặc kéo thả PDF CNXH vào đây.</p>
-      </div>
-      <div id="pdf-content" class="pdf-content" hidden>
-        <div class="pdf-controls">
-          <div class="pdf-step">
-            <button type="button" class="secondary" id="prev-page">Trang trước</button>
-            <label class="page-jump"><span class="sr-only">Số trang</span><input type="number" id="page-number" min="1" value="1"><span id="page-total">/ 24</span></label>
-            <button type="button" class="secondary" id="next-page">Trang sau</button>
-          </div>
-          <div class="pdf-zoom">
-            <button type="button" class="secondary icon-btn" id="zoom-out" aria-label="Thu nhỏ PDF">−</button>
-            <span id="zoom-label">100%</span>
-            <button type="button" class="secondary icon-btn" id="zoom-in" aria-label="Phóng to PDF">+</button>
-          </div>
-        </div>
-        <div class="pdf-stage" id="pdf-stage" aria-label="Trang PDF"><canvas id="pdf-canvas" aria-hidden="true"></canvas></div>
-        <details class="pdf-text"><summary>Văn bản trang này</summary><p id="pdf-transcript"></p></details>
-      </div>
-    </section>
-    <noscript><p class="no-js">Bật JavaScript để mở nội dung và trình đọc PDF.</p></noscript>
+    <noscript><p class="no-js">Bật JavaScript để mở mục lục và nội dung ôn tập.</p></noscript>
     <footer class="footer">
-      <span>Ghi chú ôn tập từ tài liệu Chủ nghĩa xã hội khoa học · 2 tín chỉ</span>
+      <span>Bản chép từ tài liệu Câu hỏi ôn tập Chủ nghĩa xã hội khoa học</span>
       <span>Tiến độ lưu trên trình duyệt này</span>
     </footer>
   </main>
