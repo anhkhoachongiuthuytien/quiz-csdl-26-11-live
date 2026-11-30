@@ -1,0 +1,5 @@
+PDF.js 6.4.299
+Mozilla and individual contributors
+https://github.com/mozilla/pdf.js
+Apache-2.0; see LICENSE.
+Distributed locally for offline PDF reading.
