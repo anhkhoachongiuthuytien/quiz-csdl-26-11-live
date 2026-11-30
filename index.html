@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="Luyện đề Cơ sở dữ liệu 26/11 với 24 câu MySQL và ClassicModels, chấm từng câu và xem lời giải.">
+  <title>SQL Sprint · Quiz Cơ sở dữ liệu</title>
+  <link rel="icon" href="assets/mark.png" type="image/png">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="questions.js" defer></script>
+  <script src="quiz.js?v=2" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#question-area">Đến phần luyện tập</a>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <button class="brand" type="button" data-action="quiz" aria-label="SQL Sprint, về phần luyện tập">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>SQL<span class="brand-accent">Sprint</span></span>
+      </button>
+      <nav class="top-nav" aria-label="Chế độ xem">
+        <button class="top-tab is-current" type="button" data-action="quiz" aria-current="page">Luyện tập</button>
+        <button class="top-tab" type="button" data-action="results">Kết quả</button>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Luyện đề <span>Cơ sở dữ liệu</span></h1>
+        <p>24 câu MySQL và ClassicModels từ đề 26/11.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="assets/database-hero.webp" width="768" height="512" alt="" fetchpriority="high">
+      </div>
+    </section>
+    <noscript><p class="noscript">Bật JavaScript trong trình duyệt để làm bài và xem giải thích.</p></noscript>
+    <div class="layout">
+      <section id="question-area" class="question-area" aria-label="Bài luyện" tabindex="-1"></section>
+      <aside class="side" aria-labelledby="map-title">
+        <h2 id="map-title">Bản đồ câu hỏi</h2>
+        <div class="progress-head">
+          <span>Đã kiểm tra</span>
+          <span class="progress-count" id="progress-count">0 / 24</span>
+        </div>
+        <div class="progress-meter" id="progress-meter" role="progressbar" aria-label="Câu đã kiểm tra" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
+          <span id="progress-fill"></span>
+        </div>
+        <div class="map-grid" id="map-grid" aria-label="Đi đến câu"></div>
+        <div class="map-legend">
+          <span><i class="dot dot-right"></i>Đúng</span>
+          <span><i class="dot dot-wrong"></i>Sai</span>
+          <span><i class="dot dot-flag"></i>Đánh dấu</span>
+        </div>
+        <button class="ghost side-result" type="button" id="side-view" data-action="results">Xem kết quả <span class="icon-arrow" aria-hidden="true"></span></button>
+        <p class="keyboard-help"><kbd>1</kbd>–<kbd>4</kbd> để chọn đáp án</p>
+      </aside>
+    </div>
+    <footer class="footer">
+      <span><i class="save-dot" aria-hidden="true"></i><span id="save-status">Tiến độ lưu trên trình duyệt này</span></span>
+      <details>
+        <summary>Nguồn đề và dữ liệu</summary>
+        <p>Đề gốc 26/11 có 26 trang ảnh. Ứng dụng giữ 24 câu khác nhau theo số gốc. Câu 7 và 26 bị lặp, còn câu 8 và 22 vắng trong PDF.</p>
+        <p>Các câu dùng cú pháp <a href="https://dev.mysql.com/doc/refman/8.4/en/" target="_blank" rel="noopener">MySQL</a>. Kết quả ClassicModels được đối chiếu trên <a href="https://www.mysqltutorial.org/getting-started-with-mysql/mysql-sample-database/" target="_blank" rel="noopener">bộ dữ liệu mẫu</a>.</p>
+      </details>
+    </footer>
+  </main>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">Làm lại toàn bộ?</h2>
+      <p>Đáp án và dấu lưu của lượt hiện tại sẽ được xóa khỏi trình duyệt này.</p>
+      <div class="dialog-actions">
+        <button class="ghost" type="submit" value="cancel" autofocus>Tiếp tục giữ</button>
+        <button class="primary" type="submit" value="reset">Làm lại</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
